@@ -32,7 +32,6 @@ exports.handler = async (event) => {
         // Construir parámetros en formato x-www-form-urlencoded para la API de Stripe (sin librerías externas)
         const params = new URLSearchParams();
         params.append('mode', 'payment');
-        params.append('payment_method_types[0]', 'card');
         params.append('success_url', `${origin}/?pago=ok&pedido=${encodeURIComponent(orderNumber || '')}`);
         params.append('cancel_url', `${origin}/?pago=cancelado`);
         params.append('metadata[orderNumber]', orderNumber || '');
