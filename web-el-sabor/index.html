@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asadero de Pollos El Sabor | Encargos Online y App Cocina</title>
+    <title>Asadero de Pollos El Sabor | Encargos Online</title>
     <meta name="description" content="Los mejores pollos asados al punto y comidas caseras para llevar en Rincón de Seca, Murcia. Haz tu encargo y págalo online.">
     
     <!-- Tailwind CSS -->
@@ -87,13 +87,13 @@
     <!-- Área oculta para impresión de ticket térmico -->
     <div id="print-area" class="hidden print:block font-mono text-xs"></div>
 
-    <!-- Notificación Toast Flotante -->
+    <!-- Notificación Toast Flotante (Solo visible en TPV o avisos de cliente) -->
     <div id="toast" class="fixed top-20 right-4 z-[70] transform translate-x-full opacity-0 transition-all duration-300 bg-carbon-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-tostado-500/40 flex items-center gap-3 max-w-sm">
         <i id="toast-icon" class="ph-fill ph-check-circle text-tostado-400 text-xl shrink-0"></i>
         <span id="toast-msg" class="text-sm font-medium">Notificación</span>
     </div>
 
-    <!-- BARRA DE NAVEGACIÓN SUPERIOR CON SELECTOR DE MODO (CLIENTE / APP COCINA) -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR LIMPIA PARA CLIENTES -->
     <header class="sticky top-0 z-40 bg-crema-50/95 backdrop-blur-md border-b border-crema-200 transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap justify-between items-center min-h-[5rem] py-2 gap-3">
@@ -108,17 +108,11 @@
                     </div>
                 </a>
 
-                <!-- Selector Central de Vista: Cliente vs App Cocina -->
-                <div class="flex items-center bg-crema-200/90 p-1.5 rounded-2xl border border-carbon-900/10 shadow-inner">
-                    <button id="tab-client" onclick="switchAppView('client')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all bg-white text-carbon-900 shadow-sm">
-                        <i class="ph-bold ph-storefront text-brasa-600 text-base"></i>
-                        <span>Web Cliente</span>
-                    </button>
-                    <button id="tab-kitchen" onclick="switchAppView('kitchen')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all text-carbon-800/75 hover:text-carbon-900">
-                        <i class="ph-bold ph-receipt text-emerald-600 text-base"></i>
-                        <span>App Cocina / TPV</span>
-                        <span id="kitchen-active-badge" class="bg-emerald-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
-                    </button>
+                <!-- Indicador solo visible cuando estás dentro del TPV desbloqueado -->
+                <div id="kitchen-active-indicator" class="hidden items-center gap-2 bg-carbon-900 text-white px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border border-emerald-500/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>TPV Cocina Activo</span>
+                    <span id="kitchen-active-badge" class="bg-emerald-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
                 </div>
 
                 <!-- Botones Acción Header (Vista Cliente) -->
@@ -253,18 +247,12 @@
                 </button>
             </div>
 
-            <!-- Filtros de Categoría (Dinámicos según el turno elegido) -->
-            <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5 mb-10" id="category-filters">
-                <!-- Se rellena dinámicamente según Mediodía o Noche -->
-            </div>
+            <!-- Filtros de Categoría -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5 mb-10" id="category-filters"></div>
 
             <!-- Layout Principal: Listado Limpio de Platos sin Fotos (7 cols) + Portal de Encargo (5 cols) -->
             <div class="grid lg:grid-cols-12 gap-8 items-start">
-                
-                <!-- Grid de Platos (Sin fotos, limpio y claro) -->
-                <div id="menu-grid" class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-                    <!-- Dinámico JS -->
-                </div>
+                <div id="menu-grid" class="lg:col-span-7 grid sm:grid-cols-2 gap-4"></div>
 
                 <!-- Portal de Encargo con Formulario y Pago Obligatorio -->
                 <div class="lg:col-span-5 lg:sticky lg:top-24 bg-white rounded-3xl border-2 border-crema-200 shadow-xl p-6 space-y-5">
@@ -286,12 +274,8 @@
                         </button>
                     </div>
 
-                    <!-- Lista de items seleccionados -->
-                    <div id="desktop-order-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-                        <!-- Dinámico JS -->
-                    </div>
+                    <div id="desktop-order-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
 
-                    <!-- Datos del Cliente y Hora de Recogida -->
                     <div class="border-t border-crema-200 pt-4 space-y-3.5">
                         <p class="text-xs font-bold uppercase tracking-wider text-carbon-800/70 flex items-center gap-1.5">
                             <i class="ph-bold ph-user-circle text-brasa-600 text-base"></i>
@@ -312,9 +296,7 @@
                         <div class="grid sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-carbon-800 mb-1">Hora de recogida *</label>
-                                <select id="cust-time-desktop" onchange="syncCustomerFields('desktop')" class="w-full px-3.5 py-2.5 rounded-xl bg-crema-50 border border-crema-200 text-sm font-semibold text-carbon-900 focus:outline-none focus:border-brasa-600">
-                                    <!-- Se rellena dinámicamente con horas hasta 15:00 h o 20:00 - 22:30 h -->
-                                </select>
+                                <select id="cust-time-desktop" onchange="syncCustomerFields('desktop')" class="w-full px-3.5 py-2.5 rounded-xl bg-crema-50 border border-crema-200 text-sm font-semibold text-carbon-900 focus:outline-none focus:border-brasa-600"></select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-carbon-800 mb-1">Notas para cocina</label>
@@ -323,7 +305,6 @@
                         </div>
                     </div>
 
-                    <!-- Total y Botón Paso Obligatorio a Pasarela de Pago -->
                     <div class="border-t border-crema-200 pt-4 space-y-3">
                         <div class="flex justify-between items-center">
                             <span class="text-sm font-semibold text-carbon-800">Total a abonar:</span>
@@ -369,7 +350,6 @@
                     </a>
                 </div>
 
-                <!-- Grid dinámico con las 14 fotos reales (compatibilidad automática .jpg.jpeg / .jpg) -->
                 <div id="real-gallery-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
             </div>
         </section>
@@ -423,6 +403,14 @@
                             </ul>
                         </div>
                     </div>
+
+                    <!-- Acceso discreto a Cocina / TPV solo para el dueño -->
+                    <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-crema-200/45">
+                        <span>© Asadero El Sabor · Rincón de Seca</span>
+                        <button type="button" onclick="switchAppView('kitchen')" title="Acceso personal" class="p-1.5 rounded-lg hover:bg-white/10 hover:text-crema-200 transition-colors">
+                            <i class="ph-bold ph-lock-key text-sm"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="lg:col-span-7 bg-crema-200 rounded-3xl overflow-hidden border border-crema-200 shadow-lg min-h-[380px]">
@@ -437,36 +425,32 @@
     <!-- ===================================================================== -->
     <section id="view-kitchen" class="hidden min-h-screen bg-carbon-950 text-crema-50 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            
-            <!-- Cabecera TPV / Cocina -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-carbon-900 border border-white/10 p-6 rounded-3xl shadow-xl">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2.5">
                         <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sincronización Cloud Activa</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sincronización Cloud Activa · Alarma Habilitada</span>
                     </div>
                     <h1 class="font-serif text-2xl sm:text-3xl font-bold text-white">
                         Panel de Comandas Pagadas · Cocina & Mostrador
                     </h1>
                     <p class="text-sm text-crema-200/70">
-                        Solo aparecen aquí los encargos que ya han sido abonados online por el cliente.
+                        Solo aparecen aquí los encargos abonados online. El timbre solo suena en este panel.
                     </p>
                 </div>
 
-                <!-- Botón Simular Pedido de Prueba + Audio -->
                 <div class="flex flex-wrap items-center gap-3">
                     <button onclick="simulateTestOrder()" class="px-5 py-3.5 rounded-2xl bg-tostado-400 hover:bg-tostado-300 text-carbon-950 font-bold text-sm flex items-center gap-2 shadow-lg transition-all">
                         <i class="ph-fill ph-bell-ringing text-lg"></i>
                         <span>Simular Nuevo Encargo Pagado</span>
                     </button>
-                    <button onclick="switchAppView('client')" class="px-4 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition-colors">
-                        <i class="ph-bold ph-arrow-left"></i>
-                        <span>Volver a Web</span>
+                    <button onclick="lockAndExitKitchen()" class="px-4 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition-colors">
+                        <i class="ph-bold ph-lock"></i>
+                        <span>Salir y Bloquear</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPIs / Resumen de Caja y Producción del Día -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-carbon-900 border border-white/10 p-5 rounded-3xl">
                     <p class="text-xs font-semibold text-crema-200/60 uppercase">Pendientes / En Horno</p>
@@ -486,7 +470,6 @@
                 </div>
             </div>
 
-            <!-- Filtros de Estado de Comandas -->
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
                 <div class="flex flex-wrap gap-2">
                     <button onclick="filterKitchenOrders('activos')" data-kfilter="activos" class="k-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white">
@@ -504,10 +487,7 @@
                 </div>
             </div>
 
-            <!-- Tablero de Notas / Tickets de Comanda Pagados -->
-            <div id="kitchen-orders-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-                <!-- Se rellena en tiempo real desde Firestore -->
-            </div>
+            <div id="kitchen-orders-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"></div>
         </div>
     </section>
 
@@ -523,7 +503,7 @@
         </a>
     </div>
 
-    <!-- DRAWER LATERAL DEL ENCARGO EN MÓVIL / ACCESO RÁPIDO -->
+    <!-- DRAWER LATERAL DEL ENCARGO -->
     <div id="order-drawer" class="fixed inset-0 z-50 hidden">
         <div onclick="toggleDrawer()" class="absolute inset-0 bg-carbon-950/75 backdrop-blur-sm"></div>
         <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-crema-50 shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
@@ -545,7 +525,6 @@
 
                 <div id="drawer-order-list" class="space-y-2.5"></div>
 
-                <!-- Formulario sincronizado en Drawer -->
                 <div class="border-t border-crema-200 pt-4 space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-carbon-800 mb-1">Tu Nombre *</label>
@@ -558,9 +537,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-carbon-800 mb-1">Hora recogida *</label>
-                            <select id="cust-time-drawer" onchange="syncCustomerFields('drawer')" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-sm font-semibold">
-                                <!-- Dinámico según turno -->
-                            </select>
+                            <select id="cust-time-drawer" onchange="syncCustomerFields('drawer')" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-crema-200 text-sm font-semibold"></select>
                         </div>
                     </div>
                     <div>
@@ -583,14 +560,10 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL PASARELA DE PAGO OBLIGATORIA (TARJETA / BIZUM / APPLE-GOOGLE)   -->
-    <!-- ===================================================================== -->
+    <!-- MODAL PASARELA DE PAGO OBLIGATORIA -->
     <div id="payment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="closePaymentGateway()" class="absolute inset-0 bg-carbon-950/80 backdrop-blur-sm"></div>
-        
         <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-crema-200 space-y-6 max-h-[92vh] overflow-y-auto">
-            <!-- Cabecera Pasarela -->
             <div class="flex items-start justify-between border-b border-crema-200 pb-4">
                 <div>
                     <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
@@ -604,7 +577,6 @@
                 </button>
             </div>
 
-            <!-- Selector de Método de Pago -->
             <div class="grid grid-cols-3 gap-2.5">
                 <button type="button" onclick="selectPaymentMethod('Tarjeta')" id="pm-btn-Tarjeta" class="pm-tab p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-carbon-900 font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all">
                     <i class="ph-fill ph-credit-card text-2xl text-emerald-600"></i>
@@ -620,7 +592,6 @@
                 </button>
             </div>
 
-            <!-- Formulario Tarjeta -->
             <div id="pm-form-Tarjeta" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-bold text-carbon-800 mb-1">Titular de la tarjeta</label>
@@ -628,10 +599,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-carbon-800 mb-1">Número de tarjeta</label>
-                    <div class="relative">
-                        <input type="text" id="card-number" maxlength="19" oninput="formatCardNumber(this)" placeholder="4532 •••• •••• 8890" class="w-full px-4 py-3 rounded-xl bg-crema-50 border border-crema-200 font-mono text-sm focus:outline-none focus:border-emerald-600">
-                        <i class="ph-fill ph-credit-card text-xl text-carbon-800/40 absolute right-3.5 top-3"></i>
-                    </div>
+                    <input type="text" id="card-number" maxlength="19" oninput="formatCardNumber(this)" placeholder="4532 •••• •••• 8890" class="w-full px-4 py-3 rounded-xl bg-crema-50 border border-crema-200 font-mono text-sm focus:outline-none focus:border-emerald-600">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -645,7 +613,6 @@
                 </div>
             </div>
 
-            <!-- Formulario Bizum -->
             <div id="pm-form-Bizum" class="hidden space-y-3.5 bg-cyan-50/60 border border-cyan-200 p-4 rounded-2xl">
                 <div class="flex items-center gap-2 text-cyan-900 font-bold text-sm">
                     <i class="ph-fill ph-lightning text-cyan-600 text-lg"></i>
@@ -655,40 +622,29 @@
                     <label class="block text-xs font-bold text-cyan-950 mb-1">Teléfono asociado a Bizum</label>
                     <input type="tel" id="bizum-phone" placeholder="612 345 678" class="w-full px-4 py-3 rounded-xl bg-white border border-cyan-200 text-sm font-semibold focus:outline-none focus:border-cyan-600">
                 </div>
-                <p class="text-xs text-cyan-800">Recibirás la confirmación inmediata y tu comanda pasará directo al asador.</p>
             </div>
 
-            <!-- Formulario Apple / Google Pay -->
             <div id="pm-form-Wallet" class="hidden space-y-3 bg-crema-100 border border-crema-200 p-4 rounded-2xl text-center">
                 <i class="ph-fill ph-fingerprint text-4xl text-carbon-900 mx-auto"></i>
                 <p class="text-sm font-bold text-carbon-900">Pago rápido con Apple Pay / Google Pay</p>
-                <p class="text-xs text-carbon-800/75">Pulsa el botón inferior para autorizar el cargo de forma instantánea y enviar tu nota a cocina.</p>
             </div>
 
-            <!-- Botón Ejecutar Pago Real -->
             <div class="pt-2 space-y-3">
                 <button id="confirm-pay-btn" onclick="processOrderPayment()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-600/30 transition-all">
                     <i class="ph-fill ph-shield-check text-2xl"></i>
                     <span id="confirm-pay-btn-text">Pagar 0,00 € y Confirmar Encargo</span>
                 </button>
-                <p class="text-center text-[11px] text-carbon-800/60">
-                    Al confirmar el pago, la nota de comanda aparece automáticamente en la pantalla de cocina de El Sabor.
-                </p>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL TICKET DIGITAL DE RECOGIDA CONFIRMADO ("PAGADO ONLINE")         -->
-    <!-- ===================================================================== -->
+    <!-- MODAL TICKET DIGITAL DE RECOGIDA CONFIRMADO (SIN PISTA DE TPV PARA CLIENTES) -->
     <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="closeReceiptModal()" class="absolute inset-0 bg-carbon-950/85 backdrop-blur-sm"></div>
-        
         <div class="relative bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-crema-200 space-y-5 text-center max-h-[92vh] overflow-y-auto">
             <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
                 <i class="ph-fill ph-check-circle text-4xl"></i>
             </div>
-
             <div>
                 <span class="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full shadow-sm">
                     <i class="ph-bold ph-seal-check"></i> PAGADO ONLINE
@@ -698,27 +654,14 @@
                     Tu comanda ya ha entrado en la cocina de <strong>Asadero El Sabor</strong>.
                 </p>
             </div>
-
-            <!-- Ticket Visual -->
-            <div id="digital-ticket-box" class="bg-crema-50 border-2 border-dashed border-carbon-900/20 rounded-2xl p-5 text-left space-y-3 font-mono text-xs">
-                <!-- Se rellena dinámicamente con los datos del pedido -->
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-3 pt-1">
-                <button onclick="switchAppView('kitchen'); closeReceiptModal();" class="py-3.5 px-4 rounded-2xl bg-carbon-900 hover:bg-brasa-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
-                    <i class="ph-bold ph-receipt text-tostado-400 text-lg"></i>
-                    <span>Ver nota en App Cocina</span>
-                </button>
-                <button onclick="closeReceiptModal()" class="py-3.5 px-4 rounded-2xl bg-crema-200 hover:bg-crema-200/70 text-carbon-900 font-bold text-xs sm:text-sm">
-                    Cerrar Ticket
-                </button>
-            </div>
+            <div id="digital-ticket-box" class="bg-crema-50 border-2 border-dashed border-carbon-900/20 rounded-2xl p-5 text-left space-y-3 font-mono text-xs"></div>
+            <button onclick="closeReceiptModal()" class="w-full py-3.5 px-4 rounded-2xl bg-carbon-900 hover:bg-brasa-600 text-white font-bold text-sm transition-colors">
+                Cerrar Ticket
+            </button>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL PIN DE SEGURIDAD PARA ACCEDER A LA APP COCINA / TPV             -->
-    <!-- ===================================================================== -->
+    <!-- MODAL PIN DE SEGURIDAD PARA ACCEDER A LA APP COCINA / TPV -->
     <div id="kitchen-pin-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
         <div onclick="closeKitchenPinModal()" class="absolute inset-0 bg-carbon-950/85 backdrop-blur-sm"></div>
         <div class="relative bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-crema-200 space-y-5 text-center">
@@ -750,15 +693,11 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- FIREBASE + LÓGICA COMPLETA DE CLIENTE, PAGO Y APP COCINA EN VIVO      -->
-    <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuración real de Firebase de Asadero El Sabor
         const firebaseConfig = {
             apiKey: "AIzaSyB-l7JZXXZa1RIB7xELhaIzCi-bAxOPmpE",
             authDomain: "asadero-el-sabor.firebaseapp.com",
@@ -779,13 +718,12 @@
         let activeKitchenFilter = 'activos';
         const KITCHEN_PIN = '5392';
         let isKitchenUnlocked = sessionStorage.getItem('elsabor_kitchen_auth') === '1';
+        let currentView = 'client';
 
-        // Estado de visualización y carrito
-        let currentCartaTurno = 'mediodia'; // 'mediodia' | 'noche'
+        let currentCartaTurno = 'mediodia';
         let currentCategoryFilter = 'todos';
         let activeCartTurno = 'mediodia';
 
-        // Comprobar si ya son las 13:00 h o más (hora de España) para cerrar encargos de Mediodía
         function isMediodiaOrderClosed() {
             const now = new Date();
             const spainStr = now.toLocaleString('en-US', { timeZone: 'Europe/Madrid' });
@@ -794,9 +732,6 @@
             return minutes >= (13 * 60);
         }
 
-        // =====================================================================
-        // GALERÍA DE 14 FOTOS REALES DEL ASADERO (CON DETECCIÓN .jpg.jpeg / .jpg)
-        // =====================================================================
         const galleryPhotosData = [
             { num: 1, tag: 'Asador Diario', title: 'Pollo Asado al Punto' },
             { num: 2, tag: 'Casera', title: 'Ensaladilla Rusa' },
@@ -819,8 +754,7 @@
             if (!grid) return;
             grid.innerHTML = galleryPhotosData.map(p => `
                 <div class="group relative rounded-3xl overflow-hidden bg-crema-100 border border-crema-200 shadow-sm aspect-[4/5]">
-                    <img id="gallery-img-${p.num}"
-                         src="foto-${p.num}.jpg.jpeg"
+                    <img src="foto-${p.num}.jpg.jpeg"
                          onerror="if(!this.dataset.step){this.dataset.step='1';this.src='foto-${p.num}.jpg';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='foto-${p.num}.jpeg';}else{this.src='https://placehold.co/600x750/272320/f5b638?text=El+Sabor';}"
                          alt="${p.title}"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -833,11 +767,7 @@
             `).join('');
         }
 
-        // =====================================================================
-        // NUEVAS CARTAS OFICIALES (MEDIODÍA HASTA 15:00H Y NOCHE 20:00 - 22:30H)
-        // =====================================================================
         const menuItems = [
-            // --- CARTA MEDIODÍA (HASTA LAS 15:00 H) ---
             { id: 'm-com-1', turno: 'mediodia', category: 'Comidas', tag: '⭐ Estrella', name: 'Pollo asado', desc: 'Pollo entero asado lentamente al punto en nuestro horno tradicional.', price: 12.00 },
             { id: 'm-com-2', turno: 'mediodia', category: 'Comidas', tag: 'Ración', name: 'Medio pollo asado', desc: 'Medio pollo asado jugoso dorado en su punto.', price: 6.50 },
             { id: 'm-com-3', turno: 'mediodia', category: 'Comidas', tag: 'Casero', name: 'Arroz y magra', desc: 'Ración de arroz tradicional murciano con magra tierna.', price: 6.00 },
@@ -847,7 +777,6 @@
             { id: 'm-com-7', turno: 'mediodia', category: 'Comidas', tag: 'Muy tierno', name: 'Asado de carrillera', desc: 'Carrillera asada muy tierna en su salsa.', price: 7.00 },
             { id: 'm-com-8', turno: 'mediodia', category: 'Comidas', tag: 'Jugoso', name: 'Asado de muslos', desc: 'Muslos de pollo asados dorados y jugosos.', price: 6.00 },
             { id: 'm-com-9', turno: 'mediodia', category: 'Comidas', tag: 'Horno', name: 'Berenjena rellena', desc: 'Berenjena casera rellena y gratinada.', price: 4.50 },
-
             { id: 'm-ape-1', turno: 'mediodia', category: 'Aperitivos', tag: 'Casero', name: 'Caballito casero', desc: 'Gamba rebozada crujiente elaborada a mano.', price: 2.00 },
             { id: 'm-ape-2', turno: 'mediodia', category: 'Aperitivos', tag: 'Clásico', name: 'Tigre', desc: 'Mejillón relleno con bechamel casera y rebozado.', price: 1.80 },
             { id: 'm-ape-3', turno: 'mediodia', category: 'Aperitivos', name: 'Muslito de cangrejo', desc: 'Muslito de mar crujiente.', price: 1.20 },
@@ -860,7 +789,6 @@
             { id: 'm-ape-10', turno: 'mediodia', category: 'Aperitivos', name: 'Almejas grande', desc: 'Ración grande de almejas guisadas.', price: 10.00 },
             { id: 'm-ape-11', turno: 'mediodia', category: 'Aperitivos', name: 'Pulpo', desc: 'Ración de pulpo.', price: 3.50 },
             { id: 'm-ape-12', turno: 'mediodia', category: 'Aperitivos', name: 'Pan de cuarto', desc: 'Barra de pan de cuarto recién horneada.', price: 1.30 },
-
             { id: 'm-pat-1', turno: 'mediodia', category: 'Patatas', name: 'Patatas fritas pequeñas', desc: 'Ración pequeña de patatas fritas recién hechas.', price: 3.00 },
             { id: 'm-pat-2', turno: 'mediodia', category: 'Patatas', name: 'Patatas fritas medianas', desc: 'Ración mediana de patatas fritas.', price: 4.00 },
             { id: 'm-pat-3', turno: 'mediodia', category: 'Patatas', name: 'Patatas fritas grandes', desc: 'Ración grande familiar de patatas fritas.', price: 7.00 },
@@ -868,20 +796,17 @@
             { id: 'm-pat-5', turno: 'mediodia', category: 'Patatas', name: 'Rancheras pequeñas', desc: 'Patatas con salsa ranchera y bacon (pequeñas).', price: 5.00 },
             { id: 'm-pat-6', turno: 'mediodia', category: 'Patatas', name: 'Rancheras grandes', desc: 'Patatas con salsa ranchera y bacon (grandes).', price: 8.00 },
             { id: 'm-pat-7', turno: 'mediodia', category: 'Patatas', name: 'Patatas bravas', desc: 'Patatas con nuestra salsa brava.', price: 4.00 },
-
             { id: 'm-ens-1', turno: 'mediodia', category: 'Ensaladillas y Ensaladas', tag: 'Casera', name: 'Ensaladilla rusa', desc: 'Tarrina de ensaladilla rusa tradicional casera.', price: 4.00 },
             { id: 'm-ens-2', turno: 'mediodia', category: 'Ensaladillas y Ensaladas', name: 'Ensaladilla de marisco', desc: 'Tarrina fresca de ensaladilla de marisco.', price: 3.50 },
             { id: 'm-ens-3', turno: 'mediodia', category: 'Ensaladillas y Ensaladas', tag: 'Murciana', name: 'Ensalada murciana', desc: 'Tomate pelado, atún, huevo duro, cebolla y olivas.', price: 3.50 },
             { id: 'm-ens-4', turno: 'mediodia', category: 'Ensaladillas y Ensaladas', name: 'Ensalada pequeña', desc: 'Ensalada variada fresca (tamaño pequeño).', price: 4.50 },
             { id: 'm-ens-5', turno: 'mediodia', category: 'Ensaladillas y Ensaladas', name: 'Ensalada grande', desc: 'Ensalada variada fresca (tamaño grande).', price: 7.00 },
-
             { id: 'm-pos-1', turno: 'mediodia', category: 'Postres', tag: 'Casera', name: 'Tarta de la abuela', desc: 'Galleta, crema pastelera y chocolate casero.', price: 4.00 },
             { id: 'm-pos-2', turno: 'mediodia', category: 'Postres', name: 'Arroz con leche', desc: 'Postre casero cremoso con canela.', price: 3.50 },
             { id: 'm-pos-3', turno: 'mediodia', category: 'Postres', name: 'Natillas', desc: 'Natillas caseras tradicionales.', price: 3.50 },
             { id: 'm-pos-4', turno: 'mediodia', category: 'Postres', name: 'Tarta de merengue', desc: 'Porción de tarta de merengue.', price: 4.00 },
             { id: 'm-pos-5', turno: 'mediodia', category: 'Postres', name: 'Tarta de queso', desc: 'Porción de tarta de queso cremosa.', price: 4.00 },
             { id: 'm-pos-6', turno: 'mediodia', category: 'Postres', name: 'Tarta de Ferrero', desc: 'Porción de tarta de bombón y avellana.', price: 4.00 },
-
             { id: 'm-beb-1', turno: 'mediodia', category: 'Bebidas', name: 'Coca-Cola 2 Litros', desc: 'Botella familiar de 2 litros.', price: 3.00 },
             { id: 'm-beb-2', turno: 'mediodia', category: 'Bebidas', name: 'Fanta 2 Litros', desc: 'Botella familiar de 2 litros.', price: 2.70 },
             { id: 'm-beb-3', turno: 'mediodia', category: 'Bebidas', name: 'Agua 1 Litro', desc: 'Botella de agua mineral 1 litro.', price: 1.50 },
@@ -892,13 +817,10 @@
             { id: 'm-beb-8', turno: 'mediodia', category: 'Bebidas', name: 'Bote Fanta', desc: 'Lata 33 cl fría.', price: 1.60 },
             { id: 'm-beb-9', turno: 'mediodia', category: 'Bebidas', name: 'Bote Aquarius', desc: 'Lata 33 cl fría.', price: 1.80 },
             { id: 'm-beb-10', turno: 'mediodia', category: 'Bebidas', name: 'Botellín agua', desc: 'Botellín individual frío.', price: 1.00 },
-
-            // --- CARTA NOCHE (DE 20:00 A 22:30 H) ---
             { id: 'n-ham-1', turno: 'noche', category: 'Hamburguesas', tag: '⭐ Top Noche', name: 'Smash Premium', desc: 'Hamburguesa smash artesanal con queso fundido y salsa especial.', price: 9.00 },
             { id: 'n-ham-2', turno: 'noche', category: 'Hamburguesas', tag: 'Gourmet', name: 'Hamburguesa Trufada', desc: 'Carne seleccionada con crema de trufa y queso.', price: 9.00 },
             { id: 'n-ham-3', turno: 'noche', category: 'Hamburguesas', tag: 'XXL', name: 'Hamburguesa Bomba', desc: 'Nuestra hamburguesa más completa y potente.', price: 11.00 },
             { id: 'n-ham-4', turno: 'noche', category: 'Hamburguesas', tag: '100% Angus', name: 'Angus Americana', desc: 'Carne 100% Angus estilo americano al punto.', price: 11.00 },
-
             { id: 'n-boc-1', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Huerto', desc: 'Bocadillo recién hecho de la casa.', price: 4.50 },
             { id: 'n-boc-2', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Mota', desc: 'Especialidad de bocadillo Mota.', price: 4.90 },
             { id: 'n-boc-3', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Murcia', desc: 'Especialidad de bocadillo Murcia.', price: 4.90 },
@@ -912,7 +834,6 @@
             { id: 'n-boc-11', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Brazal', desc: 'Especialidad de bocadillo Brazal.', price: 4.70 },
             { id: 'n-boc-12', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Segura', desc: 'Especialidad de bocadillo Segura.', price: 5.00 },
             { id: 'n-boc-13', turno: 'noche', category: 'Bocadillos', name: 'Bocadillo Rinconero', desc: 'Especialidad local de Rincón de Seca.', price: 5.00 },
-
             { id: 'n-ape-1', turno: 'noche', category: 'Aperitivos', tag: 'Caseros', name: '6 Fingers de pollo caseros', desc: '6 tiras crujientes de pechuga de pollo caseras.', price: 4.80 },
             { id: 'n-ape-2', turno: 'noche', category: 'Aperitivos', name: 'Tigre', desc: 'Mejillón relleno con bechamel y rebozado.', price: 1.70 },
             { id: 'n-ape-3', turno: 'noche', category: 'Aperitivos', tag: 'Especial', name: 'Piruleta El Sabor', desc: 'Aperitivo especial crujiente El Sabor.', price: 1.80 },
@@ -925,15 +846,12 @@
             { id: 'n-ape-10', turno: 'noche', category: 'Aperitivos', name: 'Ensaladilla de marisco', desc: 'Tarrina fresca de ensaladilla de marisco.', price: 3.50 },
             { id: 'n-ape-11', turno: 'noche', category: 'Aperitivos', name: 'Ensalada murciana', desc: 'Tomate, atún, huevo duro, cebolla y olivas.', price: 3.50 },
             { id: 'n-ape-12', turno: 'noche', category: 'Aperitivos', name: 'Ajo casero', desc: 'Tarrina de alioli casero tradicional.', price: 1.80 },
-
             { id: 'n-per-1', turno: 'noche', category: 'Perritos', name: 'Perrito Solitario', desc: 'Perrito caliente clásico en pan tierno.', price: 2.50 },
             { id: 'n-per-2', turno: 'noche', category: 'Perritos', tag: 'Completo', name: 'Perrito El Sabor', desc: 'Nuestro perrito especial completo El Sabor.', price: 3.50 },
             { id: 'n-per-3', turno: 'noche', category: 'Perritos', name: 'Perrito Especial', desc: 'Perrito caliente con complementos especiales.', price: 3.00 },
-
             { id: 'n-san-1', turno: 'noche', category: 'Sandwichs', name: 'Sandwich Mixto', desc: 'Jamón cocido y queso fundido.', price: 2.50 },
             { id: 'n-san-2', turno: 'noche', category: 'Sandwichs', name: 'Sandwich Especial', desc: 'Sándwich completo de la casa.', price: 4.00 },
             { id: 'n-san-3', turno: 'noche', category: 'Sandwichs', name: 'Sandwich Vegetal', desc: 'Sándwich fresco vegetal.', price: 3.50 },
-
             { id: 'n-beb-1', turno: 'noche', category: 'Bebidas', name: 'Coca-Cola 2 Litros', desc: 'Botella familiar de 2 litros.', price: 3.00 },
             { id: 'n-beb-2', turno: 'noche', category: 'Bebidas', name: 'Fanta 2 Litros', desc: 'Botella familiar de 2 litros.', price: 2.70 },
             { id: 'n-beb-3', turno: 'noche', category: 'Bebidas', name: 'Agua 1 Litro', desc: 'Botella de agua mineral 1 litro.', price: 1.50 },
@@ -947,16 +865,9 @@
         ];
 
         const categoryIcons = {
-            'Comidas': '🍗',
-            'Aperitivos': '🍤',
-            'Patatas': '🍟',
-            'Ensaladillas y Ensaladas': '🥗',
-            'Postres': '🍮',
-            'Bebidas': '🥤',
-            'Hamburguesas': '🍔',
-            'Bocadillos': '🥖',
-            'Perritos': '🌭',
-            'Sandwichs': '🥪'
+            'Comidas': '🍗', 'Aperitivos': '🍤', 'Patatas': '🍟', 'Ensaladillas y Ensaladas': '🥗',
+            'Postres': '🍮', 'Bebidas': '🥤', 'Hamburguesas': '🍔', 'Bocadillos': '🥖',
+            'Perritos': '🌭', 'Sandwichs': '🥪'
         };
 
         const pickupSlotsByTurno = {
@@ -966,13 +877,12 @@
 
         let orderCart = {};
 
-        // Formateo de moneda
         function formatPrice(num) {
             return Number(num || 0).toFixed(2).replace('.', ',') + ' €';
         }
 
-        // Aviso sonoro agradable tipo timbre de comanda ("Ding-Dong" con Web Audio API)
         function playKitchenBell() {
+            if (currentView !== 'kitchen' || !isKitchenUnlocked) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
@@ -1002,19 +912,12 @@
             } catch (e) {}
         }
 
-        // Inicialización de Firebase con Reglas Obligatorias
         async function initCloudSync() {
-            if (!firebaseConfig) {
-                console.warn("Firebase config no detectada.");
-                return;
-            }
+            if (!firebaseConfig) return;
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
-
-                // Iniciamos sesión anónima directamente contra tu proyecto real de Firebase
-                // (evita el error auth/custom-token-mismatch con el token de la vista previa)
                 await signInAnonymously(auth);
 
                 onAuthStateChanged(auth, (user) => {
@@ -1042,7 +945,7 @@
 
                 fetched.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
 
-                if (!isInitialLoad && fetched.length > cloudOrders.length) {
+                if (!isInitialLoad && fetched.length > cloudOrders.length && currentView === 'kitchen' && isKitchenUnlocked) {
                     playKitchenBell();
                     showToast('🔔 ¡Nueva comanda pagada recibida en cocina!', 'emerald');
                 }
@@ -1068,10 +971,7 @@
                 btnMed.className = 'px-6 py-3 rounded-2xl text-sm sm:text-base font-bold transition-all bg-crema-200/90 text-carbon-900 hover:bg-tostado-100 flex items-center gap-2';
             }
 
-            if (Object.keys(orderCart).length === 0) {
-                syncPickupSlots(turno);
-            }
-
+            if (Object.keys(orderCart).length === 0) syncPickupSlots(turno);
             renderCategoryFilters();
             renderMenu('todos');
         };
@@ -1102,11 +1002,7 @@
             filtersEl.innerHTML = cats.map(cat => {
                 const isActive = cat === currentCategoryFilter;
                 const label = cat === 'todos' ? 'Todos los platos' : `${categoryIcons[cat] || '🍽️'} ${cat}`;
-                return `
-                    <button onclick="filterMenu('${cat}')" data-cat="${cat}" class="cat-btn px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${isActive ? 'bg-carbon-900 text-white shadow-md' : 'bg-crema-200/80 text-carbon-800 hover:bg-tostado-100'}">
-                        ${label}
-                    </button>
-                `;
+                return `<button onclick="filterMenu('${cat}')" class="cat-btn px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${isActive ? 'bg-carbon-900 text-white shadow-md' : 'bg-crema-200/80 text-carbon-800 hover:bg-tostado-100'}">${label}</button>`;
             }).join('');
         }
 
@@ -1134,14 +1030,8 @@
                     </div>
                     <div>
                         ${mediodiaClosed
-                            ? `<button type="button" disabled class="w-full py-2.5 px-4 rounded-2xl bg-stone-200 text-stone-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed">
-                                   <i class="ph-bold ph-clock text-lg"></i>
-                                   <span>Plazo cerrado (13:00 h)</span>
-                               </button>`
-                            : `<button onclick="addItemToOrder('${item.id}')" class="w-full py-2.5 px-4 rounded-2xl bg-crema-100 hover:bg-brasa-600 text-carbon-900 hover:text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors border border-crema-200 hover:border-brasa-600">
-                                   <i class="ph-bold ph-plus-circle text-lg"></i>
-                                   <span>Añadir al encargo</span>
-                               </button>`
+                            ? `<button type="button" disabled class="w-full py-2.5 px-4 rounded-2xl bg-stone-200 text-stone-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed"><i class="ph-bold ph-clock text-lg"></i><span>Plazo cerrado (13:00 h)</span></button>`
+                            : `<button onclick="addItemToOrder('${item.id}')" class="w-full py-2.5 px-4 rounded-2xl bg-crema-100 hover:bg-brasa-600 text-carbon-900 hover:text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors border border-crema-200 hover:border-brasa-600"><i class="ph-bold ph-plus-circle text-lg"></i><span>Añadir al encargo</span></button>`
                         }
                     </div>
                 </article>
@@ -1157,26 +1047,16 @@
         window.addItemToOrder = function(id) {
             const product = menuItems.find(p => p.id === id);
             if (!product) return;
-
             if (product.turno === 'mediodia' && isMediodiaOrderClosed()) {
                 showToast('A partir de las 13:00 h no se admiten más pedidos de Mediodía', 'brasa');
                 return;
             }
-
             if (Object.keys(orderCart).length > 0 && activeCartTurno !== product.turno) {
                 orderCart = {};
                 showToast(`Cesta cambiada a Carta ${product.turno === 'mediodia' ? 'Mediodía (hasta 15:00 h)' : 'Noche (20:00 - 22:30 h)'}`);
             }
-
-            if (Object.keys(orderCart).length === 0) {
-                syncPickupSlots(product.turno);
-            }
-
-            if (orderCart[id]) {
-                orderCart[id].qty += 1;
-            } else {
-                orderCart[id] = { ...product, qty: 1 };
-            }
+            if (Object.keys(orderCart).length === 0) syncPickupSlots(product.turno);
+            orderCart[id] = orderCart[id] ? { ...orderCart[id], qty: orderCart[id].qty + 1 } : { ...product, qty: 1 };
             updateOrderUI();
             showToast(`Añadido: ${product.name}`);
         };
@@ -1206,13 +1086,7 @@
             const clearBtn = document.getElementById('clear-btn-desktop');
             if (clearBtn) clearBtn.classList.toggle('hidden', totalCount === 0);
 
-            const emptyHTML = `
-                <div class="text-center py-6 text-carbon-800/50 space-y-1.5">
-                    <i class="ph ph-basket text-3xl mx-auto block text-crema-200"></i>
-                    <p class="text-xs sm:text-sm">Tu cesta está vacía.<br>Añade platos de la carta para reservar y pagar.</p>
-                </div>
-            `;
-
+            const emptyHTML = `<div class="text-center py-6 text-carbon-800/50 space-y-1.5"><i class="ph ph-basket text-3xl mx-auto block text-crema-200"></i><p class="text-xs sm:text-sm">Tu cesta está vacía.<br>Añade platos de la carta para reservar y pagar.</p></div>`;
             const listHTML = items.length === 0 ? emptyHTML : items.map(item => `
                 <div class="flex items-center justify-between gap-3 bg-crema-50 p-2.5 rounded-2xl border border-crema-200">
                     <div class="min-w-0 flex-1">
@@ -1246,24 +1120,13 @@
 
         window.openPaymentGateway = function(source = 'desktop') {
             const items = Object.values(orderCart);
-            if (items.length === 0) {
-                showToast('Añade al menos un plato antes de pagar', 'brasa');
-                return;
-            }
-
-            if (activeCartTurno === 'mediodia' && isMediodiaOrderClosed()) {
-                showToast('El plazo para encargos de Mediodía cerró a las 13:00 h', 'brasa');
-                return;
-            }
+            if (items.length === 0) return showToast('Añade al menos un plato antes de pagar', 'brasa');
+            if (activeCartTurno === 'mediodia' && isMediodiaOrderClosed()) return showToast('El plazo para encargos de Mediodía cerró a las 13:00 h', 'brasa');
 
             const name = document.getElementById(`cust-name-${source}`).value.trim();
             const phone = document.getElementById(`cust-phone-${source}`).value.trim();
             const pickupTime = document.getElementById(`cust-time-${source}`).value;
-
-            if (!name || !phone) {
-                showToast('Introduce tu nombre y teléfono para la reserva', 'brasa');
-                return;
-            }
+            if (!name || !phone) return showToast('Introduce tu nombre y teléfono para la reserva', 'brasa');
 
             const total = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
             document.getElementById('card-holder').value = name;
@@ -1283,13 +1146,10 @@
             selectedPaymentMethod = method;
             ['Tarjeta', 'Bizum', 'Apple / Google Pay'].forEach(m => {
                 const btn = document.getElementById(`pm-btn-${m}`);
-                if (m === method) {
-                    btn.className = 'pm-tab p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-carbon-900 font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all';
-                } else {
-                    btn.className = 'pm-tab p-3 rounded-2xl border-2 border-crema-200 bg-crema-50 text-carbon-800 font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all';
-                }
+                btn.className = m === method
+                    ? 'pm-tab p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-carbon-900 font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all'
+                    : 'pm-tab p-3 rounded-2xl border-2 border-crema-200 bg-crema-50 text-carbon-800 font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all';
             });
-
             document.getElementById('pm-form-Tarjeta').classList.toggle('hidden', method !== 'Tarjeta');
             document.getElementById('pm-form-Bizum').classList.toggle('hidden', method !== 'Bizum');
             document.getElementById('pm-form-Wallet').classList.toggle('hidden', method !== 'Apple / Google Pay');
@@ -1314,54 +1174,29 @@
             const pickupTime = document.getElementById('cust-time-desktop').value;
             const notes = document.getElementById('cust-notes-desktop').value.trim();
             const totalAmount = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
-
             const orderNumber = `#ELS-${Math.floor(1000 + Math.random() * 9000)}`;
-            const now = new Date();
-            const createdTimeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
             const turnoLabel = activeCartTurno === 'mediodia' ? 'Mediodía (hasta 15:00 h)' : 'Noche (20:00 – 22:30 h)';
 
             const pendingOrder = {
-                orderNumber,
-                turno: activeCartTurno,
-                turnoLabel,
-                customerName,
-                customerPhone,
-                pickupTime,
-                notes,
+                orderNumber, turno: activeCartTurno, turnoLabel, customerName, customerPhone, pickupTime, notes,
                 items: items.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
-                totalAmount,
-                paymentMethod: 'Stripe (' + selectedPaymentMethod + ')',
-                paymentStatus: 'PAGADO ONLINE',
+                totalAmount, paymentMethod: 'Stripe (' + selectedPaymentMethod + ')', paymentStatus: 'PAGADO ONLINE',
                 kitchenStatus: 'pendiente',
-                createdAtStr: createdTimeStr,
+                createdAtStr: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
                 createdAtMs: Date.now()
             };
 
             try {
-                // Guardar temporalmente el pedido pendiente hasta que Stripe confirme el pago
                 localStorage.setItem('elsabor_pending_order', JSON.stringify(pendingOrder));
-
                 const response = await fetch('/.netlify/functions/create-checkout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        items: pendingOrder.items,
-                        customerName,
-                        customerPhone,
-                        pickupTime,
-                        orderNumber
-                    })
+                    body: JSON.stringify({ items: pendingOrder.items, customerName, customerPhone, pickupTime, orderNumber })
                 });
-
                 const data = await response.json();
-                if (!response.ok || !data.url) {
-                    throw new Error(data.error || 'No se pudo iniciar la sesión de pago en Stripe');
-                }
-
-                // Redirigir al cliente a la pasarela segura de Stripe Checkout
+                if (!response.ok || !data.url) throw new Error(data.error || 'No se pudo iniciar la sesión de pago en Stripe');
                 window.location.href = data.url;
             } catch (err) {
-                console.error("Error conectando con Stripe:", err);
                 showToast('Error: ' + (err.message || 'No se pudo conectar con Stripe'), 'brasa');
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
@@ -1387,7 +1222,6 @@
                 if (rawPending) {
                     const paidOrder = JSON.parse(rawPending);
                     localStorage.removeItem('elsabor_pending_order');
-
                     try {
                         if (db && currentUser) {
                             const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'paid_orders');
@@ -1396,15 +1230,12 @@
                             cloudOrders.unshift({ id: 'local-' + Date.now(), ...paidOrder });
                             renderKitchenDashboard();
                         }
-
                         orderCart = {};
                         updateOrderUI();
                         showDigitalReceipt(paidOrder);
-                        playKitchenBell();
-                        showToast('¡Pago confirmado en Stripe! Comanda enviada a cocina.', 'emerald');
+                        showToast('¡Pago confirmado en Stripe! Encargo registrado.', 'emerald');
                     } catch (err) {
-                        console.error("Error guardando pedido tras pago Stripe:", err);
-                        showToast('Error al guardar el pedido en cocina: ' + err.message, 'brasa');
+                        showToast('Error al guardar el pedido: ' + err.message, 'brasa');
                     }
                 }
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -1413,22 +1244,13 @@
 
         function showDigitalReceipt(order) {
             const box = document.getElementById('digital-ticket-box');
-            const itemsLines = order.items.map(i => `
-                <div class="flex justify-between">
-                    <span>${i.qty}x ${i.name}</span>
-                    <span class="font-bold">${formatPrice(i.price * i.qty)}</span>
-                </div>
-            `).join('');
-
             box.innerHTML = `
                 <div class="border-b border-dashed border-carbon-900/20 pb-2.5 flex justify-between items-center">
                     <div>
                         <p class="font-bold text-sm text-carbon-900">PEDIDO ${order.orderNumber}</p>
                         <p class="text-[11px] text-carbon-800/70">Asadero El Sabor · C. Mayor 5</p>
                     </div>
-                    <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded text-[11px]">
-                        ✓ ${order.paymentMethod}
-                    </span>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded text-[11px]">✓ ${order.paymentMethod}</span>
                 </div>
                 <div class="space-y-1 text-carbon-900">
                     <p><strong>Cliente:</strong> ${order.customerName} (${order.customerPhone})</p>
@@ -1437,22 +1259,18 @@
                     ${order.notes ? `<p><strong>Notas:</strong> ${order.notes}</p>` : ''}
                 </div>
                 <div class="border-y border-dashed border-carbon-900/20 py-2.5 space-y-1.5">
-                    ${itemsLines}
+                    ${order.items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-bold">${formatPrice(i.price * i.qty)}</span></div>`).join('')}
                 </div>
                 <div class="flex justify-between items-center text-sm font-extrabold text-carbon-900 pt-1">
                     <span>TOTAL ABONADO:</span>
                     <span class="text-emerald-700">${formatPrice(order.totalAmount)}</span>
                 </div>
             `;
-
             document.getElementById('receipt-modal').classList.remove('hidden');
         }
 
-        window.closeReceiptModal = function() {
-            document.getElementById('receipt-modal').classList.add('hidden');
-        };
-
-        window.closeKitchenPinModal = function() {
+        window.closeReceiptModal = () => document.getElementById('receipt-modal').classList.add('hidden');
+        window.closeKitchenPinModal = () => {
             document.getElementById('kitchen-pin-modal').classList.add('hidden');
             document.getElementById('kitchen-pin-input').value = '';
             document.getElementById('kitchen-pin-error').classList.add('hidden');
@@ -1474,41 +1292,42 @@
             }
         };
 
+        window.lockAndExitKitchen = function() {
+            isKitchenUnlocked = false;
+            sessionStorage.removeItem('elsabor_kitchen_auth');
+            window.switchAppView('client');
+        };
+
         window.switchAppView = function(view) {
             if (view === 'kitchen' && !isKitchenUnlocked) {
                 const modal = document.getElementById('kitchen-pin-modal');
                 modal.classList.remove('hidden');
-                setTimeout(() => {
-                    const input = document.getElementById('kitchen-pin-input');
-                    if (input) input.focus();
-                }, 50);
+                setTimeout(() => document.getElementById('kitchen-pin-input')?.focus(), 50);
                 return;
             }
 
+            currentView = view;
             const clientView = document.getElementById('view-client');
             const kitchenView = document.getElementById('view-kitchen');
-            const tabClient = document.getElementById('tab-client');
-            const tabKitchen = document.getElementById('tab-kitchen');
             const clientActions = document.getElementById('client-header-actions');
+            const kitchenIndicator = document.getElementById('kitchen-active-indicator');
             const mobileBar = document.getElementById('mobile-bottom-bar');
 
             if (view === 'kitchen') {
                 clientView.classList.add('hidden');
                 kitchenView.classList.remove('hidden');
                 clientActions.classList.add('hidden');
+                kitchenIndicator.classList.remove('hidden');
+                kitchenIndicator.classList.add('flex');
                 mobileBar.classList.add('hidden');
-
-                tabKitchen.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all bg-carbon-900 text-white shadow-sm';
-                tabClient.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all text-carbon-800/75 hover:text-carbon-900';
                 renderKitchenDashboard();
             } else {
                 kitchenView.classList.add('hidden');
                 clientView.classList.remove('hidden');
                 clientActions.classList.remove('hidden');
+                kitchenIndicator.classList.add('hidden');
+                kitchenIndicator.classList.remove('flex');
                 mobileBar.classList.remove('hidden');
-
-                tabClient.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all bg-white text-carbon-900 shadow-sm';
-                tabKitchen.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all text-carbon-800/75 hover:text-carbon-900';
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -1526,21 +1345,14 @@
         window.updateKitchenOrderStatus = async function(orderId, newStatus) {
             try {
                 if (db && currentUser && !orderId.startsWith('local-')) {
-                    const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'paid_orders', orderId);
-                    await updateDoc(orderRef, { kitchenStatus: newStatus });
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'paid_orders', orderId), { kitchenStatus: newStatus });
                 } else {
                     const idx = cloudOrders.findIndex(o => o.id === orderId);
                     if (idx !== -1) cloudOrders[idx].kitchenStatus = newStatus;
                     renderKitchenDashboard();
                 }
-                const labels = {
-                    preparando: 'Comanda marcada EN PREPARACIÓN',
-                    listo: 'Comanda LISTA PARA RECOGER',
-                    entregado: 'Comanda ENTREGADA y archivada'
-                };
-                showToast(labels[newStatus] || 'Estado actualizado');
+                showToast('Estado de comanda actualizado', 'emerald');
             } catch (err) {
-                console.error("Error actualizando estado:", err);
                 showToast('No se pudo actualizar el estado', 'brasa');
             }
         };
@@ -1548,67 +1360,42 @@
         window.printKitchenTicket = function(orderId) {
             const order = cloudOrders.find(o => o.id === orderId);
             if (!order) return;
-
             const printArea = document.getElementById('print-area');
             printArea.innerHTML = `
                 <div style="text-align:center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
-                    <strong style="font-size:16px;">ASADERO EL SABOR</strong><br>
-                    C. Mayor, 5 - Rincón de Seca<br>
-                    *** COMANDA PAGADA ONLINE ***
+                    <strong style="font-size:16px;">ASADERO EL SABOR</strong><br>C. Mayor, 5 - Rincón de Seca<br>*** COMANDA PAGADA ONLINE ***
                 </div>
-                <div>
-                    <strong>PEDIDO: ${order.orderNumber}</strong><br>
-                    <strong>RECOGIDA: ${order.pickupTime} h</strong><br>
-                    Cliente: ${order.customerName}<br>
-                    Tel: ${order.customerPhone}<br>
-                    Pago: ${order.paymentMethod} (PAGADO)
-                </div>
+                <div><strong>PEDIDO: ${order.orderNumber}</strong><br><strong>RECOGIDA: ${order.pickupTime} h</strong><br>Cliente: ${order.customerName} (${order.customerPhone})</div>
                 <div style="border-top: 1px dashed #000; border-bottom: 1px dashed #000; margin: 8px 0; padding: 8px 0;">
                     ${order.items.map(i => `<div>${i.qty}x ${i.name} - ${formatPrice(i.price * i.qty)}</div>`).join('')}
                 </div>
-                ${order.notes ? `<div style="margin-bottom:8px;"><strong>NOTAS:</strong> ${order.notes}</div>` : ''}
-                <div style="font-size:14px; font-weight:bold; text-align:right;">
-                    TOTAL PAGADO: ${formatPrice(order.totalAmount)}
-                </div>
+                <div style="font-size:14px; font-weight:bold; text-align:right;">TOTAL PAGADO: ${formatPrice(order.totalAmount)}</div>
             `;
             window.print();
         };
 
         window.simulateTestOrder = async function() {
-            const testNames = ['Carlos Navarro', 'Elena Sánchez', 'Pedro Giménez', 'Ana Belén Torres'];
-            const testTimes = ['13:30', '14:00', '14:30', '15:00'];
-            const testNotes = ['Pollo bien doradito por favor', 'Patatas con bastante ajo y perejil', 'Sin notas', 'Cortado en cuartos'];
-            const rIdx = Math.floor(Math.random() * testNames.length);
-
             const sampleOrder = {
                 orderNumber: `#ELS-${Math.floor(1000 + Math.random() * 9000)}`,
-                customerName: testNames[rIdx],
-                customerPhone: `6${Math.floor(10000000 + Math.random() * 89999999)}`,
-                pickupTime: testTimes[rIdx],
-                notes: testNotes[rIdx],
-                items: [
-                    { name: 'Pollo asado', qty: 1, price: 12.00 },
-                    { name: 'Croqueta de pollo asado', qty: 4, price: 1.30 }
-                ],
-                totalAmount: 17.20,
-                paymentMethod: rIdx % 2 === 0 ? 'Bizum' : 'Tarjeta',
+                customerName: 'Prueba Cocina',
+                customerPhone: '600112233',
+                pickupTime: '14:00',
+                notes: 'Pollo bien tostado',
+                items: [{ name: 'Pollo asado', qty: 1, price: 12.00 }],
+                totalAmount: 12.00,
+                paymentMethod: 'Stripe (Tarjeta)',
                 paymentStatus: 'PAGADO ONLINE',
                 kitchenStatus: 'pendiente',
                 createdAtStr: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
                 createdAtMs: Date.now()
             };
 
-            try {
-                if (db && currentUser) {
-                    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'paid_orders');
-                    await addDoc(ordersCol, sampleOrder);
-                } else {
-                    cloudOrders.unshift({ id: 'local-' + Date.now(), ...sampleOrder });
-                    playKitchenBell();
-                    renderKitchenDashboard();
-                }
-            } catch (e) {
-                console.error(e);
+            if (db && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'paid_orders'), sampleOrder);
+            } else {
+                cloudOrders.unshift({ id: 'local-' + Date.now(), ...sampleOrder });
+                playKitchenBell();
+                renderKitchenDashboard();
             }
         };
 
@@ -1624,25 +1411,13 @@
             document.getElementById('kpi-revenue').textContent = formatPrice(totalRevenue);
 
             let filtered = cloudOrders;
-            if (activeKitchenFilter === 'activos') {
-                filtered = cloudOrders.filter(o => o.kitchenStatus === 'pendiente' || o.kitchenStatus === 'preparando');
-            } else if (activeKitchenFilter === 'listos') {
-                filtered = cloudOrders.filter(o => o.kitchenStatus === 'listo');
-            } else if (activeKitchenFilter === 'entregados') {
-                filtered = cloudOrders.filter(o => o.kitchenStatus === 'entregado');
-            }
+            if (activeKitchenFilter === 'activos') filtered = cloudOrders.filter(o => o.kitchenStatus === 'pendiente' || o.kitchenStatus === 'preparando');
+            else if (activeKitchenFilter === 'listos') filtered = cloudOrders.filter(o => o.kitchenStatus === 'listo');
+            else if (activeKitchenFilter === 'entregados') filtered = cloudOrders.filter(o => o.kitchenStatus === 'entregado');
 
             const grid = document.getElementById('kitchen-orders-grid');
             if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-carbon-900/70 border border-white/10 rounded-3xl p-12 text-center space-y-3">
-                        <i class="ph ph-receipt text-5xl text-crema-200/30 mx-auto block"></i>
-                        <h3 class="font-serif text-xl font-bold text-white">No hay notas de comanda en esta vista</h3>
-                        <p class="text-sm text-crema-200/60 max-w-md mx-auto">
-                            Cuando un cliente realice y pague un encargo en la web, su ticket aparecerá aquí automáticamente con aviso sonoro.
-                        </p>
-                    </div>
-                `;
+                grid.innerHTML = `<div class="col-span-full bg-carbon-900/70 border border-white/10 rounded-3xl p-12 text-center space-y-3"><i class="ph ph-receipt text-5xl text-crema-200/30 mx-auto block"></i><h3 class="font-serif text-xl font-bold text-white">No hay notas de comanda en esta vista</h3></div>`;
                 return;
             }
 
@@ -1658,19 +1433,14 @@
                     <article class="bg-white text-carbon-900 rounded-t-3xl shadow-2xl overflow-hidden flex flex-col justify-between pb-5 ticket-edge">
                         <div>
                             <div class="bg-emerald-600 text-white px-5 py-2.5 flex items-center justify-between text-xs font-extrabold tracking-wide">
-                                <span class="flex items-center gap-1.5">
-                                    <i class="ph-fill ph-seal-check text-base"></i>
-                                    PAGADO ONLINE (${order.paymentMethod})
-                                </span>
+                                <span>✓ PAGADO ONLINE (${order.paymentMethod})</span>
                                 <span class="font-mono text-sm">${formatPrice(order.totalAmount)}</span>
                             </div>
-
                             <div class="p-5 border-b-2 border-dashed border-stone-200 space-y-3">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-mono font-extrabold text-xl text-carbon-950">${order.orderNumber}</span>
                                     ${statusBadge}
                                 </div>
-
                                 <div class="flex items-center justify-between bg-crema-100 px-3.5 py-2.5 rounded-2xl border border-crema-200">
                                     <div>
                                         <p class="text-[11px] font-bold uppercase text-carbon-800/60">Hora Recogida</p>
@@ -1678,55 +1448,22 @@
                                     </div>
                                     <div class="text-right">
                                         <p class="font-bold text-sm text-carbon-900">${order.customerName}</p>
-                                        <a href="tel:${order.customerPhone}" class="text-xs font-semibold text-brasa-600 hover:underline flex items-center justify-end gap-1">
-                                            <i class="ph-fill ph-phone"></i> ${order.customerPhone}
-                                        </a>
+                                        <p class="text-xs font-semibold text-brasa-600">${order.customerPhone}</p>
                                     </div>
                                 </div>
                             </div>
-
                             <div class="p-5 space-y-2.5">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Detalle de Comanda</p>
                                 <ul class="space-y-2 font-mono text-xs sm:text-sm">
-                                    ${order.items.map(item => `
-                                        <li class="flex justify-between items-start gap-2 border-b border-stone-100 pb-1.5">
-                                            <span class="font-bold text-carbon-900"><span class="bg-carbon-900 text-white px-1.5 py-0.5 rounded mr-1.5">${item.qty}x</span>${item.name}</span>
-                                            <span class="text-stone-500 whitespace-nowrap">${formatPrice(item.price * item.qty)}</span>
-                                        </li>
-                                    `).join('')}
+                                    ${order.items.map(item => `<li class="flex justify-between items-start gap-2 border-b border-stone-100 pb-1.5"><span class="font-bold text-carbon-900">${item.qty}x ${item.name}</span><span class="text-stone-500">${formatPrice(item.price * item.qty)}</span></li>`).join('')}
                                 </ul>
-
-                                ${order.notes ? `
-                                    <div class="mt-3 bg-amber-100/90 border border-amber-300 rounded-xl p-3 text-xs text-amber-950">
-                                        <strong class="uppercase block text-[10px] text-amber-800">Nota del cliente:</strong>
-                                        ${order.notes}
-                                    </div>
-                                ` : ''}
+                                ${order.notes ? `<div class="mt-3 bg-amber-100/90 border border-amber-300 rounded-xl p-3 text-xs text-amber-950"><strong>Nota:</strong> ${order.notes}</div>` : ''}
                             </div>
                         </div>
-
                         <div class="px-5 pt-2 space-y-2">
-                            <div class="grid grid-cols-2 gap-2">
-                                ${order.kitchenStatus === 'pendiente' ? `
-                                    <button onclick="updateKitchenOrderStatus('${order.id}', 'preparando')" class="col-span-2 py-2.5 px-3 rounded-xl bg-brasa-600 hover:bg-brasa-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                        <i class="ph-fill ph-fire text-base"></i> Marcar En Preparación
-                                    </button>
-                                ` : ''}
-                                ${order.kitchenStatus === 'preparando' ? `
-                                    <button onclick="updateKitchenOrderStatus('${order.id}', 'listo')" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                        <i class="ph-fill ph-check-circle text-base"></i> Listo para Recoger
-                                    </button>
-                                ` : ''}
-                                ${order.kitchenStatus === 'listo' ? `
-                                    <button onclick="updateKitchenOrderStatus('${order.id}', 'entregado')" class="col-span-2 py-2.5 px-3 rounded-xl bg-carbon-900 hover:bg-carbon-800 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-                                        <i class="ph-fill ph-package text-base"></i> Marcar Entregado
-                                    </button>
-                                ` : ''}
-                            </div>
-
-                            <button onclick="printKitchenTicket('${order.id}')" class="w-full py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                                <i class="ph-bold ph-printer text-sm"></i> Imprimir Nota de Cocina
-                            </button>
+                            ${order.kitchenStatus === 'pendiente' ? `<button onclick="updateKitchenOrderStatus('${order.id}', 'preparando')" class="w-full py-2.5 px-3 rounded-xl bg-brasa-600 hover:bg-brasa-700 text-white font-bold text-xs">🔥 Marcar En Preparación</button>` : ''}
+                            ${order.kitchenStatus === 'preparando' ? `<button onclick="updateKitchenOrderStatus('${order.id}', 'listo')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">✅ Listo para Recoger</button>` : ''}
+                            ${order.kitchenStatus === 'listo' ? `<button onclick="updateKitchenOrderStatus('${order.id}', 'entregado')" class="w-full py-2.5 px-3 rounded-xl bg-carbon-900 hover:bg-carbon-800 text-white font-bold text-xs">📦 Marcar Entregado</button>` : ''}
+                            <button onclick="printKitchenTicket('${order.id}')" class="w-full py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs">🖨️ Imprimir Nota de Cocina</button>
                         </div>
                     </article>
                 `;
@@ -1735,23 +1472,14 @@
 
         let toastTimeout;
         window.showToast = function(message, tone = 'default') {
+            if (tone === 'emerald' && (currentView !== 'kitchen' || !isKitchenUnlocked)) return;
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toast-icon');
             document.getElementById('toast-msg').textContent = message;
-
-            if (tone === 'brasa') {
-                icon.className = 'ph-fill ph-warning-circle text-brasa-500 text-xl shrink-0';
-            } else if (tone === 'emerald') {
-                icon.className = 'ph-fill ph-bell-ringing text-emerald-400 text-xl shrink-0';
-            } else {
-                icon.className = 'ph-fill ph-check-circle text-tostado-400 text-xl shrink-0';
-            }
-
+            icon.className = tone === 'brasa' ? 'ph-fill ph-warning-circle text-brasa-500 text-xl shrink-0' : 'ph-fill ph-check-circle text-tostado-400 text-xl shrink-0';
             toast.classList.remove('translate-x-full', 'opacity-0');
             clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-x-full', 'opacity-0');
-            }, 3000);
+            toastTimeout = setTimeout(() => toast.classList.add('translate-x-full', 'opacity-0'), 3000);
         };
 
         function checkOpeningHours() {
@@ -1760,37 +1488,18 @@
             const minutesNow = now.getHours() * 60 + now.getMinutes();
 
             document.querySelectorAll('#schedule-list li').forEach(li => {
-                if (parseInt(li.dataset.day) === day) {
-                    li.classList.add('bg-white/10', 'ring-1', 'ring-tostado-400/50');
-                }
+                if (parseInt(li.dataset.day) === day) li.classList.add('bg-white/10', 'ring-1', 'ring-tostado-400/50');
             });
 
             const schedules = {
-                1: [],
-                2: [[9*60, 15*60]],
-                3: [[9*60, 15*60]],
-                4: [[9*60, 15*60]],
-                5: [[9*60, 15*60], [20*60, 22*60+30]],
-                6: [[10*60, 15*60], [20*60, 22*60+30]],
-                0: [[10*60, 15*60]]
+                1: [], 2: [[9*60, 15*60]], 3: [[9*60, 15*60]], 4: [[9*60, 15*60]],
+                5: [[9*60, 15*60], [20*60, 22*60+30]], 6: [[10*60, 15*60], [20*60, 22*60+30]], 0: [[10*60, 15*60]]
             };
+            const isOpen = (schedules[day] || []).some(([start, end]) => minutesNow >= start && minutesNow < end);
 
-            const todaySlots = schedules[day] || [];
-            const isOpen = todaySlots.some(([start, end]) => minutesNow >= start && minutesNow < end);
-
-            const heroBadge = document.getElementById('hero-status-badge');
-            const schedulePill = document.getElementById('schedule-status-pill');
-
-            if (isOpen) {
-                heroBadge.textContent = '● Abierto ahora · Encargos activos';
-                schedulePill.textContent = 'Abierto ahora';
-            } else {
-                heroBadge.textContent = day === 1 ? 'Cerrado hoy (Lunes) · Reserva anticipada' : 'Cerrado ahora · Reserva para el próximo turno';
-                schedulePill.textContent = day === 1 ? 'Hoy cerrado' : 'Cerrado ahora';
-            }
-
-            const autoTurno = minutesNow < (15 * 60 + 30) ? 'mediodia' : 'noche';
-            switchCartaTurno(autoTurno);
+            document.getElementById('hero-status-badge').textContent = isOpen ? '● Abierto ahora · Encargos activos' : (day === 1 ? 'Cerrado hoy (Lunes) · Reserva anticipada' : 'Cerrado ahora · Reserva para el próximo turno');
+            document.getElementById('schedule-status-pill').textContent = isOpen ? 'Abierto ahora' : (day === 1 ? 'Hoy cerrado' : 'Cerrado ahora');
+            switchCartaTurno(minutesNow < (15 * 60 + 30) ? 'mediodia' : 'noche');
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1798,6 +1507,9 @@
             checkOpeningHours();
             updateOrderUI();
             initCloudSync();
+            if (new URLSearchParams(window.location.search).get('tpv') === '1') {
+                setTimeout(() => window.switchAppView('kitchen'), 200);
+            }
         });
     </script>
 </body>
