@@ -1021,10 +1021,12 @@
                     currentUser = user;
                     if (user) {
                         listenToPaidOrders();
+                        checkStripeReturnStatus();
                     }
                 });
             } catch (err) {
                 console.error("Error inicializando nube:", err);
+                checkStripeReturnStatus();
             }
         }
 
@@ -1366,17 +1368,21 @@
             }
         };
 
+        let stripeReturnHandled = false;
         async function checkStripeReturnStatus() {
+            if (stripeReturnHandled) return;
             const params = new URLSearchParams(window.location.search);
             const pago = params.get('pago');
 
             if (pago === 'cancelado') {
+                stripeReturnHandled = true;
                 showToast('Pago cancelado. Tu cesta sigue guardada.', 'brasa');
                 window.history.replaceState({}, document.title, window.location.pathname);
                 return;
             }
 
             if (pago === 'ok') {
+                stripeReturnHandled = true;
                 const rawPending = localStorage.getItem('elsabor_pending_order');
                 if (rawPending) {
                     const paidOrder = JSON.parse(rawPending);
@@ -1398,6 +1404,7 @@
                         showToast('¡Pago confirmado en Stripe! Comanda enviada a cocina.', 'emerald');
                     } catch (err) {
                         console.error("Error guardando pedido tras pago Stripe:", err);
+                        showToast('Error al guardar el pedido en cocina: ' + err.message, 'brasa');
                     }
                 }
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -1791,7 +1798,6 @@
             checkOpeningHours();
             updateOrderUI();
             initCloudSync();
-            checkStripeReturnStatus();
         });
     </script>
 </body>
